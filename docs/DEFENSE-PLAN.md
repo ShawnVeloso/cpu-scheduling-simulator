@@ -72,12 +72,31 @@ FCFS, and MLQ with every process in Q1 is Round Robin). The SRTF row was calcula
 
 ### 3.1 Setup, 2 minutes
 
-Plug in during the group before us. Start the server, open the page, and load
-`samples/sample-edge-cases.csv` so the table is not empty.
+Plug in during the group before us. Start the server, then open the page. The page opens on
+sample data and draws a chart at once, so the projector never shows an empty form.
 
 ```
 python -m http.server 8000
 ```
+
+**Open three browser tabs before the slot.** The page reads the algorithm from the address,
+so each tab is ready and you do not touch the dropdown on the projector.
+
+```
+http://localhost:8000/?algorithm=priority-np
+http://localhost:8000/?algorithm=priority-p
+http://localhost:8000/?algorithm=mlq&quantum=2
+```
+
+**How to start it, in order of preference.**
+
+1. **Our own laptop**, with the repository and Python. This is the plan.
+2. **Rev's laptop**, set up the same way. This is the backup laptop the mechanics ask for.
+3. **A school computer.** It needs a local web server, because the code uses ES modules.
+   Use `python -m http.server 8000`, or `npx serve` if Node is installed. Without one of
+   them, the page does not run from the disk.
+
+Test the backup laptop before Day 1. Do not test it in the 2-minute setup.
 
 ### 3.2 Live demo, 8 minutes — about 2.5 minutes per algorithm
 
@@ -102,6 +121,7 @@ Per `docs/DECISIONS.md` D4:
 - **Shawn:** `src/core/` — the time-unit loop, the ready set, the selection rule, the
   preemption check, `timeline.js`, and the metrics.
 - **Rev:** `src/ui/` — the input table, the file parser, `validate.js`, and the Gantt drawing.
+  His script, with line numbers and the expected questions, is in `docs/REV-WALKTHROUGH.md`.
 
 ### 3.4 Expected questions, with the short answer
 
