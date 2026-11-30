@@ -48,6 +48,19 @@ This is still not a build step. Nothing is compiled or bundled. The alternative,
 `<script>` namespace, would stop Node from importing the core and would end the automated
 tests, so we kept the modules.
 
+**Amendment 2026-11-30 (Shawn accepted Claude's proposal).** `tools/build-standalone.js`
+writes `backup/simulator-standalone.html`, one file that runs with no server and no internet.
+Shawn works on a desktop computer, so the defense runs on a school computer or on Rev's
+laptop. The published address needs the internet, and a copy on a disk does not run, because
+a browser blocks modules on a `file://` address. The one file closes that gap.
+
+The file is a **backup only**, and it changes no decision:
+
+- It is generated. The script removes the module syntax from the same source files and joins
+  them in dependency order. No scheduling rule exists twice.
+- The defense uses `src/`. The demo and the code walkthrough never open the generated file.
+- Rebuild it after any change to the core or the interface, or it shows the old program.
+
 ## D3. Tie-breaking and queue rules — DECIDED 2026-10-29 (user accepted as proposed)
 
 Fix these before any algorithm is written, then apply them the same way everywhere and cover

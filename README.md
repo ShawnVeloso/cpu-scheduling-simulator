@@ -29,6 +29,15 @@ Then open <http://localhost:8000/> in a browser.
 node tools/demo.js
 ```
 
+## Build the offline copy
+
+```
+node tools/build-standalone.js
+```
+
+It writes `backup/simulator-standalone.html`, one file that runs with no server and no
+internet. It is a backup for the defense. Rebuild it after any code change.
+
 ## Run the tests
 
 ```
@@ -49,6 +58,7 @@ src/core/         the scheduling core (no DOM, no input/output, no randomness)
 src/ui/           the browser interface (app.js, styles.css)
 tests/            the test suite for the core
 tools/demo.js     the console proof of the backend
+tools/build-standalone.js   makes backup/simulator-standalone.html
 samples/          example input files for the upload button
 docs/             the project brief, the decisions, and the progress reports
 ```

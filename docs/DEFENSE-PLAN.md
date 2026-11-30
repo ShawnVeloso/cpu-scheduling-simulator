@@ -105,9 +105,18 @@ cd cpu-scheduling-simulator
 python -m http.server 8000
 ```
 
-A copy on a disk does not run by itself. The code uses ES modules, so the page needs a web
-server. Open the repository on `github.com` in a second tab for the code walkthrough. The
-file view needs no sign-in.
+3. **`backup/simulator-standalone.html` on a USB disk.** It is one file. Double-click it.
+   It needs no server, no internet, and no installation. Use it only if options 1 and 2 fail.
+
+Option 3 holds a generated copy of the program. Rebuild it after any code change:
+
+```
+node tools/build-standalone.js
+```
+
+The source files themselves do not run from a disk, because a browser blocks ES modules on a
+`file://` address. Open the repository on `github.com` in a second tab for the code
+walkthrough. The file view needs no sign-in.
 
 Test Rev's laptop before Day 1. Do not test it in the 2-minute setup.
 

@@ -6,6 +6,7 @@
   "private": true,
   "scripts": {
     "demo": "node tools/demo.js",
+    "build:standalone": "node tools/build-standalone.js",
     "test": "node tests/run-tests.js"
   }
 }

@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU Scheduling Simulator (offline copy)</title>
+<style>
+/* styles.css - the look of the simulator. No logic lives here. */
+
+:root {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --line: #c7ccd4;
+  --panel: #ffffff;
+  --bg: #eef0f3;
+  --field: #f6f7f9;
+  --accent: #374151;
+  --note: #b45309;
+  --danger: #b91c1c;
+  --ok: #15803d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 "Segoe UI", Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  background: var(--accent);
+  color: #fff;
+}
+header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+header span { font-size: 13px; opacity: .85; }
+
+main {
+  display: grid;
+  grid-template-columns: 470px minmax(0, 1fr);
+  gap: 18px;
+  padding: 18px 24px 32px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.card + .card { margin-top: 18px; }
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--note);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.row.buttons { margin-top: 10px; align-items: center; }
+.control { display: flex; flex-direction: column; }
+label { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+
+select, input[type="number"], input[type="text"] {
+  font: inherit;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 9px;
+  color: var(--ink);
+}
+select { min-width: 250px; }
+input[type="number"] { width: 110px; }
+input:disabled, select:disabled { color: #a3a8b0; background: #fafafa; }
+
+.btn {
+  font: inherit;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 6px 12px;
+  background: #fff;
+  color: var(--accent);
+  cursor: pointer;
+}
+.btn:hover { background: #f0f1f3; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: #111827; }
+.file-btn { display: inline-block; }
+
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: center; }
+th { background: var(--field); font-weight: 600; }
+tfoot td { font-weight: 700; background: var(--field); }
+
+/* Cells of the input table hold a plain text box. */
+td input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font: inherit;
+  padding: 2px;
+}
+td input:focus { outline: 2px solid var(--accent); border-radius: 3px; }
+.col-off { color: #a3a8b0; background: #fafafa; }
+.del {
+  border: 0; background: none; color: var(--danger);
+  cursor: pointer; font-size: 14px; line-height: 1;
+}
+
+.note { color: var(--note); font-size: 12px; margin: 10px 0 0; }
+.placeholder { color: var(--muted); font-style: italic; margin: 6px 0; }
+
+.errors { border-color: var(--danger); }
+.errors h2 { color: var(--danger); }
+.errors ul { margin: 0; padding-left: 20px; font-size: 13px; color: var(--danger); }
+
+/* ---- Gantt chart ------------------------------------------------------- */
+
+/* A long timeline is wider than the card. This box then scrolls sideways. */
+.gantt-scroll { overflow-x: auto; padding-bottom: 6px; }
+/* The side padding keeps the first and the last axis label inside the box. */
+.gantt-inner { padding: 0 14px; }
+
+.marks { position: relative; height: 18px; }
+.mark {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--danger);
+  cursor: default;
+}
+.mark.quantum { color: var(--note); }
+
+.gantt {
+  display: flex;
+  height: 54px;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.blk {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  border-right: 1.5px solid var(--ink);
+  min-width: 0;
+  overflow: hidden;
+}
+.blk:last-child { border-right: 0; }
+.blk.idle {
+  color: var(--muted);
+  background: repeating-linear-gradient(45deg, #f3f4f6 0 6px, #dfe2e6 6px 12px);
+}
+.blk.cut { border-right: 3px solid var(--danger); }
+
+.axis { position: relative; height: 20px; font-size: 12px; color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); top: 3px; }
+
+.legend {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  margin-top: 12px; font-size: 12px; color: var(--muted);
+}
+.swatch {
+  display: inline-block; width: 10px; height: 10px;
+  border-radius: 2px; margin-right: 5px;
+}
+.swatch.idle {
+  background: repeating-linear-gradient(45deg, #f3f4f6 0 3px, #dfe2e6 3px 6px);
+  border: 1px solid var(--line);
+}
+
+.key-preempt { color: var(--danger); }
+.key-quantum { color: var(--note); }
+
+.log-title { margin: 14px 0 4px; font-size: 13px; }
+.event-log {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 12.5px;
+  max-height: 150px;   /* a long run has many events: the list scrolls */
+  overflow-y: auto;
+}
+.event-log li.preempt { color: var(--danger); }
+.event-log li.quantum { color: var(--note); }
+
+/* ---- Metrics ----------------------------------------------------------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.tile {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: var(--field);
+}
+.tile div { font-size: 12px; color: var(--muted); }
+.tile strong { font-size: 22px; }
+.formula { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.run-info { margin: 0 0 10px; font-size: 13px; color: var(--ok); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CPU Scheduling Simulator</h1>
+  <span>CS 3104N Operating Systems &middot; Group 12 &middot; Veloso &amp; Martinez</span>
+</header>
+
+<main>
+  <!-- Left column: the input the user controls. -->
+  <section class="column">
+
+    <div class="card">
+      <h2><span class="badge">1</span>Simulation Settings</h2>
+      <div class="row">
+        <div class="control">
+          <label for="algorithm">Algorithm</label>
+          <select id="algorithm">
+            <option value="priority-np">Priority Scheduling (Non-preemptive)</option>
+            <option value="priority-p" selected>Priority Scheduling (Preemptive)</option>
+            <option value="mlq">Multilevel Queue (Q1 = Round Robin, Q2 = FCFS)</option>
+          </select>
+        </div>
+        <div class="control">
+          <label for="quantum">Time Quantum (MLQ only)</label>
+          <input id="quantum" type="number" min="1" step="1" value="2" disabled>
+        </div>
+      </div>
+      <div class="row buttons">
+        <button id="run" class="btn primary" type="button">&#9654; Run Simulation</button>
+        <button id="reset" class="btn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">2</span>Input Table: Processes</h2>
+      <table id="input-table">
+        <thead>
+          <tr>
+            <th>PID</th><th>Arrival</th><th>Burst</th>
+            <th class="priority-col">Priority</th><th class="queue-col">Queue</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="input-body"></tbody>
+      </table>
+      <div class="row buttons">
+        <button id="add-row" class="btn" type="button">+ Add Process</button>
+        <label class="btn file-btn" for="upload">&#8686; Upload File (.csv / .txt)</label>
+        <input id="upload" type="file" accept=".csv,.txt" hidden>
+        <button id="load-sample" class="btn" type="button">Load Sample</button>
+      </div>
+      <p class="note">A lower priority number is a higher priority. The Queue column is used
+        by the Multilevel Queue only: 1 is foreground, 2 is background.</p>
+    </div>
+
+    <div id="errors" class="card errors" hidden>
+      <h2>Input Errors</h2>
+      <ul id="error-list"></ul>
+    </div>
+
+  </section>
+
+  <!-- Right column: the output the core produces. -->
+  <section class="column">
+
+    <div class="card">
+      <h2><span class="badge">3</span>Gantt Chart: Execution Timeline</h2>
+      <div id="gantt-area">
+        <p class="placeholder">Push <b>Run Simulation</b> to draw the timeline.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="badge">4</span>Performance Metrics</h2>
+      <div id="metrics-area">
+        <p class="placeholder">The results table appears here after a run.</p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<script>
+(function () {
+'use strict';
+
+/* ===== src/core/pid-order.js ===== */
+// pid-order.js - the one meaning of "lower PID" (docs/DECISIONS.md D3, rule 2).
+//
+// A plain text comparison puts "P10" before "P2", because it compares the
+// characters "1" and "2" and stops there. The lower PID must be the lower
+// process number, so this module compares the digits as a number.
+//
+// Every algorithm uses this function. The PID order is then the same in all
+// of them.
+
+/**
+ * Compare two PIDs.
+ * @returns a negative number when `a` is the lower PID, a positive number
+ *          when `b` is the lower PID, and 0 when the two are equal in order.
+ */
+function comparePid(a, b) {
+  // `numeric: true` reads a run of digits as one number: 2 is before 10.
+  // The fixed locale 'en' gives the same order on every computer.
+  return a.localeCompare(b, 'en', { numeric: true });
+}
+
+/* ===== src/core/timeline.js ===== */
+// timeline.js - the Gantt timeline and the performance metrics.
+//
+// The algorithms run the CPU one time unit at a time. Each unit is recorded
+// here. This module joins the units into blocks and calculates the metrics.
+// Every time unit from 0 to the last completion belongs to exactly one block.
+
+const IDLE = 'IDLE';
+
+/**
+ * Collect one time unit at a time and join equal neighbours into one block.
+ */
+class TimelineBuilder {
+  constructor() {
+    this.blocks = [];
+  }
+
+  /**
+   * Record that `label` held the CPU for the time unit [time, time + 1).
+   * The unit extends the last block when the same label ran just before it.
+   */
+  add(label, time) {
+    const last = this.blocks[this.blocks.length - 1];
+    if (last && last.label === label && last.end === time && !last.preempted) {
+      last.end = time + 1;
+      return;
+    }
+    this.blocks.push({ label, start: time, end: time + 1, preempted: false });
+  }
+
+  /**
+   * Mark the block that ends now as cut short. The Gantt chart draws a
+   * preemption marker at this point, so the block must not grow further.
+   */
+  markPreempted() {
+    const last = this.blocks[this.blocks.length - 1];
+    if (last) last.preempted = true;
+  }
+
+  build() {
+    return this.blocks;
+  }
+}
+
+/**
+ * Build the per-process table and the system averages.
+ * TAT = Completion - Arrival. WT = TAT - Burst. (CLAUDE.md invariant)
+ */
+function buildMetrics(processes, blocks) {
+  const results = processes.map((p) => {
+    const turnaround = p.completion - p.arrival;
+    return {
+      pid: p.pid,
+      arrival: p.arrival,
+      burst: p.burst,
+      priority: p.priority,
+      queue: p.queue,
+      completion: p.completion,
+      turnaround,
+      waiting: turnaround - p.burst,
+    };
+  });
+
+  const count = results.length;
+  const totalTAT = results.reduce((sum, r) => sum + r.turnaround, 0);
+  const totalWT = results.reduce((sum, r) => sum + r.waiting, 0);
+
+  const totalTime = blocks.length === 0 ? 0 : blocks[blocks.length - 1].end;
+  const idleTime = blocks
+    .filter((b) => b.label === IDLE)
+    .reduce((sum, b) => sum + (b.end - b.start), 0);
+  const busyTime = totalTime - idleTime;
+
+  return {
+    results,
+    averages: {
+      avgTurnaround: count === 0 ? 0 : totalTAT / count,
+      avgWaiting: count === 0 ? 0 : totalWT / count,
+      totalTime,
+      busyTime,
+      idleTime,
+      cpuUtilization: totalTime === 0 ? 0 : (busyTime / totalTime) * 100,
+    },
+  };
+}
+
+/**
+ * Check the invariant: the blocks cover every time unit once, with no gap
+ * and no overlap. The tests and the GUI both call this.
+ */
+function timelineIsContinuous(blocks) {
+  let expected = 0;
+  for (const block of blocks) {
+    if (block.start !== expected) return false;
+    if (block.end <= block.start) return false;
+    expected = block.end;
+  }
+  return true;
+}
+
+/* ===== src/core/validate.js ===== */
+// validate.js - input checks for the scheduling core.
+//
+// The core must never crash on bad input. This module turns a raw table of
+// rows into either a clean process list or a list of messages for the user.
+// It has no DOM access, so the CLI and the browser use the same checks.
+
+
+const ALGORITHMS = ['priority-np', 'priority-p', 'mlq'];
+
+// The core runs the CPU one time unit at a time. A very large time value
+// makes the loop run too long and stops the page, so the input has a limit.
+const MAX_TIME = 100000;
+
+// A field must be a whole number. The GUI gives strings, so accept both.
+function toInteger(value) {
+  if (typeof value === 'number') {
+    return Number.isInteger(value) ? value : null;
+  }
+  if (typeof value !== 'string') return null;
+  const text = value.trim();
+  if (!/^-?\d+$/.test(text)) return null;
+  return Number.parseInt(text, 10);
+}
+
+/**
+ * Check one table of processes and one set of parameters.
+ * @returns {{ok: boolean, errors: string[], processes: object[], options: object}}
+ */
+function validateInput(rows, options = {}) {
+  const errors = [];
+  const algorithm = options.algorithm;
+
+  if (!ALGORITHMS.includes(algorithm)) {
+    errors.push(`Unknown algorithm "${algorithm}".`);
+  }
+
+  if (!Array.isArray(rows) || rows.length === 0) {
+    errors.push('Add at least one process.');
+    return { ok: false, errors, processes: [], options: {} };
+  }
+
+  const processes = [];
+  const seenPids = new Set();
+
+  rows.forEach((rawRow, index) => {
+    const row = rawRow ?? {}; // a missing row must give messages, not a crash
+    const line = `Row ${index + 1}`;
+    const pid = String(row.pid ?? '').trim();
+
+    if (pid === '') {
+      errors.push(`${line}: the Process ID is empty.`);
+    } else if (pid.toUpperCase() === IDLE) {
+      // The timeline uses this label for the idle CPU. A process with the
+      // same name would count as idle time and make the utilization wrong.
+      errors.push(`${line}: the Process ID "${pid}" is reserved for the idle CPU.`);
+    } else if (seenPids.has(pid)) {
+      errors.push(`${line}: the Process ID "${pid}" is a duplicate.`);
+    } else {
+      seenPids.add(pid);
+    }
+
+    const arrival = toInteger(row.arrival);
+    if (arrival === null) {
+      errors.push(`${line}: the arrival time must be a whole number.`);
+    } else if (arrival < 0) {
+      errors.push(`${line}: the arrival time must be 0 or more.`);
+    } else if (arrival > MAX_TIME) {
+      errors.push(`${line}: the arrival time must be ${MAX_TIME} or less.`);
+    }
+
+    const burst = toInteger(row.burst);
+    if (burst === null) {
+      errors.push(`${line}: the burst time must be a whole number.`);
+    } else if (burst <= 0) {
+      errors.push(`${line}: the burst time must be more than 0.`);
+    } else if (burst > MAX_TIME) {
+      errors.push(`${line}: the burst time must be ${MAX_TIME} or less.`);
+    }
+
+    // Both priority algorithms need a priority. MLQ ignores it.
+    let priority = toInteger(row.priority);
+    if (algorithm === 'priority-np' || algorithm === 'priority-p') {
+      if (priority === null) {
+        errors.push(`${line}: the priority must be a whole number.`);
+      } else if (priority < 1) {
+        errors.push(`${line}: the priority must be 1 or more. A lower number is a higher priority.`);
+      }
+    } else if (priority === null) {
+      priority = 0;
+    }
+
+    // Only MLQ uses the queue column.
+    let queue = toInteger(row.queue);
+    if (algorithm === 'mlq') {
+      if (queue === null) {
+        errors.push(`${line}: the queue must be 1 or 2.`);
+      } else if (queue !== 1 && queue !== 2) {
+        errors.push(`${line}: the queue must be 1 (foreground) or 2 (background).`);
+      }
+    } else if (queue === null) {
+      queue = 1;
+    }
+
+    processes.push({ pid, arrival, burst, priority, queue });
+  });
+
+  // Round Robin in queue 1 of the MLQ needs a time quantum.
+  let quantum = null;
+  if (algorithm === 'mlq') {
+    quantum = toInteger(options.quantum);
+    if (quantum === null) {
+      errors.push('The Multilevel Queue needs a time quantum.');
+    } else if (quantum <= 0) {
+      errors.push('The time quantum must be more than 0.');
+    }
+  }
+
+  if (errors.length > 0) {
+    return { ok: false, errors, processes: [], options: {} };
+  }
+  return { ok: true, errors: [], processes, options: { algorithm, quantum } };
+}
+
+/* ===== src/core/priority.js ===== */
+// priority.js - Priority Scheduling, non-preemptive and preemptive.
+//
+// The two algorithms share one function because they differ in one place
+// only: the non-preemptive version keeps the CPU until the process ends,
+// and the preemptive version makes a new dispatch decision every time unit.
+//
+// Tie-breaking (docs/DECISIONS.md D3):
+//   1. A lower priority number is a higher priority.
+//   2. Equal priority -> the earlier arrival wins, then the lower PID.
+//   3. A different process takes a running CPU only with a STRICTLY higher
+//      priority. An equal priority does not preempt.
+//   4. A preempted process keeps its remaining burst and its arrival time.
+//   7. With nothing ready, the CPU is idle until the next arrival.
+
+
+/**
+ * Compare two ready processes with rules 1 and 2.
+ * @returns true when `a` must run before `b`.
+ */
+function isBetter(a, b) {
+  if (a.priority !== b.priority) return a.priority < b.priority; // rule 1
+  if (a.arrival !== b.arrival) return a.arrival < b.arrival;     // rule 2
+  return comparePid(a.pid, b.pid) < 0;                           // rule 2
+}
+
+/**
+ * Pick the process that must hold the CPU at time `time`.
+ * `running` is the process on the CPU, or null when the CPU is free.
+ */
+function pickProcess(processes, time, running) {
+  let best = null;
+  for (const p of processes) {
+    // The ready set: the process has arrived and still has work left.
+    if (p.arrival > time || p.remaining === 0) continue;
+    if (best === null || isBetter(p, best)) best = p;
+  }
+  if (best === null) return null;
+
+  // Rule 3: hold the CPU unless the best candidate is strictly better.
+  if (running !== null && running.remaining > 0 && best.priority >= running.priority) {
+    return running;
+  }
+  return best;
+}
+
+/**
+ * Run Priority Scheduling over a validated process list.
+ * @param {object[]} inputProcesses - pid, arrival, burst, priority, queue
+ * @param {{preemptive: boolean}} options
+ * @returns {{blocks, results, averages, events}}
+ */
+function schedulePriority(inputProcesses, { preemptive }) {
+  // Work on copies. The caller's data must not change. (pure core)
+  const processes = inputProcesses.map((p) => ({
+    ...p,
+    remaining: p.burst,
+    completion: null,
+  }));
+
+  const timeline = new TimelineBuilder();
+  const events = [];
+  let time = 0;
+  let finished = 0;
+  let running = null;
+
+  while (finished < processes.length) {
+    if (preemptive || running === null) {
+      // Preemptive: decide again at every time unit, so an arrival can take
+      // the CPU at the exact moment it arrives.
+      const next = pickProcess(processes, time, running);
+      if (running !== null && next !== running) {
+        // The running process loses the CPU with burst left: a preemption.
+        events.push({
+          time,
+          type: 'preempt',
+          from: running.pid,
+          to: next === null ? IDLE : next.pid,
+          remaining: running.remaining,
+        });
+        timeline.markPreempted();
+      }
+      running = next;
+    }
+
+    if (running === null) {
+      // Rule 7: no process is ready, so the CPU idles for this time unit.
+      timeline.add(IDLE, time);
+      time += 1;
+      continue;
+    }
+
+    // Dispatch: the chosen process holds the CPU for one time unit.
+    timeline.add(running.pid, time);
+    running.remaining -= 1;
+    time += 1;
+
+    if (running.remaining === 0) {
+      running.completion = time;
+      finished += 1;
+      running = null; // the CPU is free, so the next loop dispatches again
+    }
+  }
+
+  const blocks = timeline.build();
+  const { results, averages } = buildMetrics(processes, blocks);
+  return { blocks, results, averages, events };
+}
+
+/* ===== src/core/mlq.js ===== */
+// mlq.js - Multilevel Queue with two fixed levels.
+//
+//   Queue 1 (foreground): Round Robin with a user-set time quantum.
+//   Queue 2 (background): FCFS.
+//
+// The scheduling between the queues is fixed-priority and preemptive:
+// queue 2 runs only while queue 1 is empty, and a queue 1 arrival takes the
+// CPU from a queue 2 process at once.
+//
+// Queue rules (docs/DECISIONS.md D3):
+//   5. In queue 1, a new arrival enters the queue before a process whose
+//      time quantum expired at the same time unit.
+//   6. A queue 2 process that loses the CPU goes back to the FRONT of
+//      queue 2. Queue 2 is FCFS, so it has no quantum to reset.
+//   7. With both queues empty, the CPU is idle until the next arrival.
+//
+// Both queues are plain arrays used as FIFO queues: push() to the back and
+// shift() from the front.
+
+
+/**
+ * Run the Multilevel Queue over a validated process list.
+ * @param {object[]} inputProcesses - pid, arrival, burst, priority, queue
+ * @param {{quantum: number}} options
+ * @returns {{blocks, results, averages, events}}
+ */
+function scheduleMLQ(inputProcesses, { quantum }) {
+  // Work on copies, and keep the input order for equal arrival times.
+  const processes = inputProcesses.map((p) => ({
+    ...p,
+    remaining: p.burst,
+    completion: null,
+    enqueued: false,
+  }));
+
+  // Arrivals enter their queue in order of arrival time, then of PID. The
+  // PID order is the same one that Priority Scheduling uses (D3, rule 2).
+  const byArrival = [...processes].sort(
+    (a, b) => a.arrival - b.arrival || comparePid(a.pid, b.pid),
+  );
+
+  const queue1 = []; // foreground, Round Robin
+  const queue2 = []; // background, FCFS
+  const timeline = new TimelineBuilder();
+  const events = [];
+
+  let time = 0;
+  let finished = 0;
+  let running = null;
+  let runningLevel = 0; // 1 or 2, so we know which rule applies
+  let sliceLeft = 0;    // time units left in the Round Robin quantum
+  let expired = null;   // a queue 1 process whose quantum ran out
+
+  while (finished < processes.length) {
+    // Step 1: every process that arrives now joins the back of its queue.
+    for (const p of byArrival) {
+      if (!p.enqueued && p.arrival <= time) {
+        p.enqueued = true;
+        (p.queue === 1 ? queue1 : queue2).push(p);
+      }
+    }
+
+    // Step 2: rule 5 - the quantum-expired process enters AFTER the arrivals.
+    if (expired !== null) {
+      queue1.push(expired);
+      expired = null;
+    }
+
+    // Step 3: a queue 1 arrival takes the CPU from a queue 2 process at once.
+    if (running !== null && runningLevel === 2 && queue1.length > 0) {
+      events.push({
+        time,
+        type: 'preempt',
+        from: running.pid,
+        to: queue1[0].pid,
+        remaining: running.remaining,
+      });
+      timeline.markPreempted();
+      queue2.unshift(running); // rule 6: back to the FRONT of queue 2
+      running = null;
+    }
+
+    // Step 4: dispatch. Queue 2 runs only while queue 1 is empty.
+    if (running === null) {
+      if (queue1.length > 0) {
+        running = queue1.shift();
+        runningLevel = 1;
+        sliceLeft = quantum;
+      } else if (queue2.length > 0) {
+        running = queue2.shift();
+        runningLevel = 2;
+        sliceLeft = Infinity; // FCFS runs until it ends or queue 1 takes over
+      }
+    }
+
+    if (running === null) {
+      // Rule 7: both queues are empty, so the CPU idles for this time unit.
+      timeline.add(IDLE, time);
+      time += 1;
+      continue;
+    }
+
+    // The process on the CPU holds it for one time unit.
+    timeline.add(running.pid, time);
+    running.remaining -= 1;
+    sliceLeft -= 1;
+    time += 1;
+
+    if (running.remaining === 0) {
+      running.completion = time;
+      finished += 1;
+      running = null;
+    } else if (runningLevel === 1 && sliceLeft === 0) {
+      // The quantum ran out. The process waits for step 2 of the next loop,
+      // so any process arriving at this same time unit queues ahead of it.
+      events.push({
+        time,
+        type: 'quantum',
+        from: running.pid,
+        remaining: running.remaining,
+      });
+      expired = running;
+      running = null;
+    }
+  }
+
+  const blocks = timeline.build();
+  const { results, averages } = buildMetrics(processes, blocks);
+  return { blocks, results, averages, events };
+}
+
+/* ===== src/core/index.js ===== */
+// index.js - the one entry point into the scheduling core.
+//
+// The GUI and the console demo both call runSimulation(). Nothing in this
+// folder touches the DOM, reads a file, or uses a random number, so the
+// core is testable on its own. (CLAUDE.md section 3)
+
+
+
+const ALGORITHM_NAMES = {
+  'priority-np': 'Priority Scheduling (Non-preemptive)',
+  'priority-p': 'Priority Scheduling (Preemptive)',
+  mlq: 'Multilevel Queue (Q1 = Round Robin, Q2 = FCFS)',
+};
+
+/**
+ * Check the input, then run the selected algorithm.
+ * @param {object[]} rows - raw rows from the GUI or from a file
+ * @param {{algorithm: string, quantum?: number}} options
+ * @returns {{ok: boolean, errors: string[], simulation: object|null}}
+ */
+function runSimulation(rows, options) {
+  const checked = validateInput(rows, options);
+  if (!checked.ok) {
+    return { ok: false, errors: checked.errors, simulation: null };
+  }
+
+  const { processes, options: clean } = checked;
+  let simulation;
+
+  switch (clean.algorithm) {
+    case 'priority-np':
+      simulation = schedulePriority(processes, { preemptive: false });
+      break;
+    case 'priority-p':
+      simulation = schedulePriority(processes, { preemptive: true });
+      break;
+    case 'mlq':
+      simulation = scheduleMLQ(processes, { quantum: clean.quantum });
+      break;
+    default:
+      return { ok: false, errors: ['Unknown algorithm.'], simulation: null };
+  }
+
+  return {
+    ok: true,
+    errors: [],
+    simulation: {
+      algorithm: clean.algorithm,
+      algorithmName: ALGORITHM_NAMES[clean.algorithm],
+      quantum: clean.quantum,
+      ...simulation,
+    },
+  };
+}
+
+/* ===== src/ui/parse-file.js ===== */
+// parse-file.js - read uploaded process data.
+//
+// Format: one process per line, "pid,arrival,burst,priority,queue".
+// A semicolon or a tab also separates the fields. The parser skips empty
+// lines, comment lines that start with #, and one header line.
+//
+// This file has no DOM access, so the tests can call it directly. It does no
+// checking of the values. The core does that work.
+
+function parseProcessFile(text) {
+  const processes = [];
+  for (const rawLine of String(text).split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line === '' || line.startsWith('#')) continue;
+
+    const parts = line.split(/[,;\t]+/).map((part) => part.trim());
+    if (/^p(id)?$/i.test(parts[0]) || /^process/i.test(parts[0])) continue;
+
+    processes.push({
+      pid: parts[0] ?? '',
+      arrival: parts[1] ?? '',
+      burst: parts[2] ?? '',
+      priority: parts[3] ?? '1',
+      queue: parts[4] ?? '1',
+    });
+  }
+  return processes;
+}
+
+/* ===== src/ui/app.js ===== */
+// app.js - the browser user interface.
+//
+// This file reads the form, calls the scheduling core, and draws the result.
+// It holds no scheduling logic. All the scheduling decisions happen in
+// src/core/, which never touches the DOM.
+
+
+// One colour for each process, in the order the rows appear.
+const COLORS = [
+  '#4f8fd6', '#e07a5f', '#5fae7f', '#9b7ad1', '#d99a2b',
+  '#4aa8b0', '#c2608f', '#7a8b9c', '#7f9f3a', '#b5563f',
+];
+
+// One sample set for each algorithm. Each set holds the edge cases we test:
+// a non-zero arrival, an idle gap, and either equal keys or a preemption.
+const SAMPLES = {
+  'priority-np': [
+    { pid: 'P1', arrival: 0, burst: 5, priority: 2, queue: 1 },
+    { pid: 'P2', arrival: 1, burst: 3, priority: 1, queue: 1 },
+    { pid: 'P3', arrival: 2, burst: 4, priority: 3, queue: 2 },
+    { pid: 'P4', arrival: 3, burst: 2, priority: 3, queue: 2 },
+    { pid: 'P5', arrival: 16, burst: 3, priority: 2, queue: 1 },
+  ],
+  'priority-p': [
+    { pid: 'P1', arrival: 0, burst: 4, priority: 3, queue: 1 },
+    { pid: 'P2', arrival: 1, burst: 3, priority: 1, queue: 1 },
+    { pid: 'P3', arrival: 2, burst: 2, priority: 4, queue: 2 },
+    { pid: 'P4', arrival: 10, burst: 2, priority: 2, queue: 2 },
+  ],
+  mlq: [
+    { pid: 'P1', arrival: 0, burst: 4, priority: 1, queue: 2 },
+    { pid: 'P2', arrival: 3, burst: 3, priority: 1, queue: 1 },
+    { pid: 'P3', arrival: 4, burst: 2, priority: 1, queue: 1 },
+    { pid: 'P4', arrival: 10, burst: 3, priority: 1, queue: 2 },
+  ],
+};
+
+const el = (id) => document.getElementById(id);
+const algorithmBox = el('algorithm');
+const quantumBox = el('quantum');
+const inputBody = el('input-body');
+const errorCard = el('errors');
+const errorList = el('error-list');
+const ganttArea = el('gantt-area');
+const metricsArea = el('metrics-area');
+
+let rowCount = 0;
+
+// ---------------------------------------------------------------------------
+// Input table
+// ---------------------------------------------------------------------------
+
+function cell(value, name, extraClass) {
+  const td = document.createElement('td');
+  if (extraClass) td.className = extraClass;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = value;
+  input.dataset.field = name;
+  td.append(input);
+  return td;
+}
+
+function addRow(process = {}) {
+  rowCount += 1;
+  const tr = document.createElement('tr');
+  tr.append(
+    cell(process.pid ?? 'P' + rowCount, 'pid'),
+    cell(process.arrival ?? 0, 'arrival'),
+    cell(process.burst ?? 1, 'burst'),
+    cell(process.priority ?? 1, 'priority', 'priority-col'),
+    cell(process.queue ?? 1, 'queue', 'queue-col'),
+  );
+
+  const action = document.createElement('td');
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'del';
+  remove.textContent = '✕';
+  remove.title = 'Remove this process';
+  remove.addEventListener('click', () => tr.remove());
+  action.append(remove);
+  tr.append(action);
+
+  inputBody.append(tr);
+  applyColumnState();
+}
+
+/** Read the table into plain rows. The core does the checking, not the UI. */
+function readRows() {
+  return [...inputBody.rows].map((tr) => {
+    const row = {};
+    for (const input of tr.querySelectorAll('input')) {
+      row[input.dataset.field] = input.value;
+    }
+    return row;
+  });
+}
+
+function setRows(processes) {
+  inputBody.replaceChildren();
+  rowCount = 0;
+  processes.forEach((p) => addRow(p));
+}
+
+/** Grey out the columns the selected algorithm does not use. */
+function applyColumnState() {
+  const algorithm = algorithmBox.value;
+  const usesPriority = algorithm === 'priority-np' || algorithm === 'priority-p';
+  const usesQueue = algorithm === 'mlq';
+
+  quantumBox.disabled = !usesQueue;
+  for (const node of document.querySelectorAll('.priority-col')) {
+    node.classList.toggle('col-off', !usesPriority);
+  }
+  for (const node of document.querySelectorAll('.queue-col')) {
+    node.classList.toggle('col-off', !usesQueue);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Drawing the result
+// ---------------------------------------------------------------------------
+
+// Each time unit gets at least this many pixels, so a block of one time unit
+// still shows its label. A long timeline becomes wider than its card, and the
+// card then scrolls sideways.
+const UNIT_MIN_PX = 30;
+// A very long timeline stops growing at this width. Its blocks shrink instead.
+const CHART_MAX_PX = 12000;
+
+function colorOf(pid, results) {
+  const index = Math.max(0, results.findIndex((r) => r.pid === pid));
+  if (index < COLORS.length) return COLORS[index];
+  // The table holds more processes than the list holds colours. Make a colour
+  // from the row number. A step of 47 degrees keeps neighbours different.
+  return 'hsl(' + ((index * 47) % 360) + ', 45%, 42%)';
+}
+
+/** Write a duration in words: "1 time unit" or "3 time units". */
+function units(count) {
+  return count + (count === 1 ? ' time unit' : ' time units');
+}
+
+/** Keep the count and the noun in agreement: "1 preemption", "2 preemptions". */
+function plural(count, noun) {
+  return count + ' ' + noun + (count === 1 ? '' : 's');
+}
+
+/** Describe one scheduler event in a sentence, for the list and the tooltips. */
+function describeEvent(event) {
+  if (event.type === 'preempt') {
+    return 't = ' + event.time + ': ' + event.to + ' preempts ' + event.from + '. ' +
+      event.from + ' has ' + units(event.remaining) + ' left.';
+  }
+  return 't = ' + event.time + ': the time quantum of ' + event.from + ' ends. ' +
+    event.from + ' goes to the back of queue 1 with ' + units(event.remaining) + ' left.';
+}
+
+/**
+ * Make one table row from plain values. textContent keeps each value as text,
+ * so a PID that holds HTML characters cannot change the page.
+ */
+function tableRow(values, tag) {
+  const tr = document.createElement('tr');
+  for (const value of values) {
+    const node = document.createElement(tag);
+    node.textContent = String(value);
+    tr.append(node);
+  }
+  return tr;
+}
+
+function showErrors(messages) {
+  errorList.replaceChildren();
+  for (const message of messages) {
+    const li = document.createElement('li');
+    li.textContent = message;
+    errorList.append(li);
+  }
+  errorCard.hidden = messages.length === 0;
+}
+
+function drawGantt(sim) {
+  const total = sim.averages.totalTime;
+  const percent = (time) => (time / total) * 100;
+  ganttArea.replaceChildren();
+
+  // The markers, the blocks, and the axis share one box, so they stay aligned.
+  // The box is never narrower than UNIT_MIN_PX for each time unit.
+  const scroller = document.createElement('div');
+  scroller.className = 'gantt-scroll';
+  const inner = document.createElement('div');
+  inner.className = 'gantt-inner';
+  inner.style.minWidth = Math.min(total * UNIT_MIN_PX, CHART_MAX_PX) + 'px';
+  scroller.append(inner);
+  ganttArea.append(scroller);
+
+  // Row of markers above the chart: one for each preemption (red) and one
+  // for each end of a time quantum (amber). The event list below the chart
+  // gives the details, so two markers that are near do not hide their text.
+  const marks = document.createElement('div');
+  marks.className = 'marks';
+  for (const event of sim.events) {
+    const mark = document.createElement('div');
+    mark.className = 'mark' + (event.type === 'quantum' ? ' quantum' : '');
+    mark.style.left = percent(event.time) + '%';
+    mark.textContent = '▼';
+    mark.title = describeEvent(event);
+    marks.append(mark);
+  }
+  inner.append(marks);
+
+  // The blocks. Each block grows with the number of time units it covers.
+  const chart = document.createElement('div');
+  chart.className = 'gantt';
+  for (const block of sim.blocks) {
+    const node = document.createElement('div');
+    node.className = 'blk' + (block.label === IDLE ? ' idle' : '') + (block.preempted ? ' cut' : '');
+    node.style.flex = String(block.end - block.start);
+    if (block.label !== IDLE) node.style.background = colorOf(block.label, sim.results);
+    node.textContent = block.label;
+    node.title = block.label + ': ' + block.start + ' to ' + block.end;
+    chart.append(node);
+  }
+  inner.append(chart);
+
+  // The time axis. Every block boundary gets a label. A label is left out
+  // only when it would lie on top of the label before it. That occurs only
+  // on a timeline that reached CHART_MAX_PX.
+  const axis = document.createElement('div');
+  axis.className = 'axis';
+  const pixelsPerUnit = chart.getBoundingClientRect().width / total;
+  const times = [0, ...sim.blocks.map((b) => b.end)];
+  let lastLabelEnd = -Infinity; // the right edge of the last label, in pixels
+  for (const time of times) {
+    const center = time * pixelsPerUnit;
+    const halfWidth = (String(time).length * 7 + 6) / 2; // about 7 px a digit
+    if (center - halfWidth < lastLabelEnd) continue;
+    lastLabelEnd = center + halfWidth;
+
+    const tick = document.createElement('span');
+    tick.style.left = percent(time) + '%';
+    tick.textContent = String(time);
+    axis.append(tick);
+  }
+  inner.append(axis);
+
+  // The legend, with one entry for each process.
+  const legend = document.createElement('div');
+  legend.className = 'legend';
+  for (const r of sim.results) {
+    const item = document.createElement('span');
+    const swatch = document.createElement('i');
+    swatch.className = 'swatch';
+    swatch.style.background = colorOf(r.pid, sim.results);
+    item.append(swatch, r.pid);
+    legend.append(item);
+  }
+  const idleItem = document.createElement('span');
+  idleItem.innerHTML = '<i class="swatch idle"></i>CPU idle';
+  legend.append(idleItem);
+  const cutItem = document.createElement('span');
+  cutItem.className = 'key-preempt';
+  cutItem.textContent = '▼ preemption point';
+  legend.append(cutItem);
+  if (sim.algorithm === 'mlq') {
+    const quantumItem = document.createElement('span');
+    quantumItem.className = 'key-quantum';
+    quantumItem.textContent = '▼ time quantum ends';
+    legend.append(quantumItem);
+  }
+  ganttArea.append(legend);
+
+  // The event list: every preemption and every end of a time quantum, in
+  // time order. It shows why each process switch in the chart occurs.
+  const logTitle = document.createElement('h3');
+  logTitle.className = 'log-title';
+  logTitle.textContent = 'Scheduler events';
+  ganttArea.append(logTitle);
+
+  if (sim.events.length === 0) {
+    const none = document.createElement('p');
+    none.className = 'placeholder';
+    none.textContent = 'No preemption occurs in this run.';
+    ganttArea.append(none);
+    return;
+  }
+  const log = document.createElement('ul');
+  log.className = 'event-log';
+  for (const event of sim.events) {
+    const li = document.createElement('li');
+    li.className = event.type;
+    li.textContent = describeEvent(event);
+    log.append(li);
+  }
+  ganttArea.append(log);
+}
+
+function drawMetrics(sim) {
+  const a = sim.averages;
+  const usesQueue = sim.algorithm === 'mlq';
+  metricsArea.replaceChildren();
+
+  const info = document.createElement('p');
+  info.className = 'run-info';
+  info.textContent = 'Algorithm: ' + sim.algorithmName +
+    (usesQueue ? '  |  Time quantum: ' + sim.quantum : '') +
+    '  |  ' + sim.results.length +
+    (sim.results.length === 1 ? ' process' : ' processes') + '  |  ' +
+    plural(sim.events.filter((e) => e.type === 'preempt').length, 'preemption');
+  metricsArea.append(info);
+
+  const tiles = document.createElement('div');
+  tiles.className = 'tiles';
+  const values = [
+    ['Average Turnaround Time', a.avgTurnaround.toFixed(2)],
+    ['Average Waiting Time', a.avgWaiting.toFixed(2)],
+    ['CPU Utilization', a.cpuUtilization.toFixed(2) + '%'],
+  ];
+  for (const [title, value] of values) {
+    const tile = document.createElement('div');
+    tile.className = 'tile';
+    tile.innerHTML = '<div>' + title + '</div><strong>' + value + '</strong>';
+    tiles.append(tile);
+  }
+  metricsArea.append(tiles);
+
+  const table = document.createElement('table');
+  const head = document.createElement('thead');
+  head.append(tableRow([
+    'PID', 'Arrival', 'Burst', usesQueue ? 'Queue' : 'Priority',
+    'Completion', 'Turnaround (TAT)', 'Waiting (WT)',
+  ], 'th'));
+  table.append(head);
+
+  const body = document.createElement('tbody');
+  for (const r of sim.results) {
+    body.append(tableRow([
+      r.pid, r.arrival, r.burst, usesQueue ? r.queue : r.priority,
+      r.completion, r.turnaround, r.waiting,
+    ], 'td'));
+  }
+  table.append(body);
+
+  const foot = document.createElement('tfoot');
+  foot.innerHTML = '<tr><td colspan="4">Average</td><td></td><td>' +
+    a.avgTurnaround.toFixed(2) + '</td><td>' + a.avgWaiting.toFixed(2) + '</td></tr>';
+  table.append(foot);
+  metricsArea.append(table);
+
+  const formula = document.createElement('p');
+  formula.className = 'formula';
+  formula.textContent = 'TAT = Completion − Arrival  ·  WT = TAT − Burst  ·  ' +
+    'CPU Utilization = busy time ÷ total time (' + a.busyTime + ' ÷ ' + a.totalTime + ')';
+  metricsArea.append(formula);
+}
+
+function clearOutput(message) {
+  ganttArea.innerHTML = '<p class="placeholder">' + message + '</p>';
+  metricsArea.innerHTML = '<p class="placeholder">The results table appears here after a run.</p>';
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+function runAndDraw() {
+  const output = runSimulation(readRows(), {
+    algorithm: algorithmBox.value,
+    quantum: quantumBox.value,
+  });
+
+  if (!output.ok) {
+    showErrors(output.errors);
+    clearOutput('Correct the input errors, then run the simulation again.');
+    return;
+  }
+  showErrors([]);
+  drawGantt(output.simulation);
+  drawMetrics(output.simulation);
+}
+
+el('run').addEventListener('click', runAndDraw);
+
+el('reset').addEventListener('click', () => {
+  setRows([{}]);
+  showErrors([]);
+  clearOutput('Push Run Simulation to draw the timeline.');
+});
+
+el('add-row').addEventListener('click', () => addRow());
+el('load-sample').addEventListener('click', () => {
+  setRows(SAMPLES[algorithmBox.value]);
+  showErrors([]);
+});
+
+algorithmBox.addEventListener('change', applyColumnState);
+
+el('upload').addEventListener('change', (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const processes = parseProcessFile(String(reader.result));
+    if (processes.length === 0) {
+      showErrors(['The file holds no process data.']);
+      return;
+    }
+    setRows(processes);
+    showErrors([]);
+  };
+  reader.onerror = () => showErrors(['The file could not be read.']);
+  reader.readAsText(file);
+  event.target.value = ''; // let the user upload the same file again
+});
+
+// The page can open on a chosen algorithm, for example
+// index.html?algorithm=mlq&quantum=2. Without the parameters it opens on the
+// preemptive priority sample.
+const params = new URLSearchParams(window.location.search);
+if (SAMPLES[params.get('algorithm')]) algorithmBox.value = params.get('algorithm');
+if (params.get('quantum')) quantumBox.value = params.get('quantum');
+
+// Start with the sample data and its result, so the page is never empty.
+setRows(SAMPLES[algorithmBox.value]);
+runAndDraw();
+})();
+</script>
+</body>
+</html>
