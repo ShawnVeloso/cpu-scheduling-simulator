@@ -38,12 +38,34 @@ Our choice: see `docs/DECISIONS.md` D1.
 
 ## 4. Defense (final presentation)
 
-- Live demo on the instructor's **predefined dataset with edge cases** (non-zero arrival
-  times, gaps / idle CPU).
+Source: `docs/reference/defense-schedule-2026-12.pdf` (cross-day defense schedule and peer
+evaluation form, posted 2026-11-30).
+
+**Group 12 presents: Thursday, 2026-12-03, 1:55 - 2:15 PM.** Our QA evaluator is Group 5
+(Arcilla, Escartin). Attendance on both days is mandatory.
+
+**Group 12 evaluates: Tuesday, 2026-12-01, 2:15 - 2:35 PM, Group 5** (FCFS, RR, SRTF). The
+pairing is symmetric: G5 evaluates us on Day 2. A submitted peer evaluation form is the
+attendance and class participation credit for the non-presenting day.
+
+The 20-minute slot:
+
+| Part | Time | Content |
+| :--- | ---: | :--- |
+| Setup | 2 min | The next group is already plugged into the projector. No slide deck. |
+| Live demo | 8 min | The instructor's predefined dataset, for **all three** algorithms: Gantt chart, per-process WT/TAT, averages |
+| Code defense | 7 min | Each member explains the part they built and answers individual questions |
+| QA challenge | 3 min | Group 5 and the class verify the outputs, ask a technical question, or test an edge case |
+
+- The predefined dataset holds **edge cases**: non-zero arrival times and idle CPU gaps.
 - Justify the algorithmic implementation.
-- Each member individually explains code logic and data structures.
 - Expect questions on **tie-breaking rules, queue updates, context switches**, dispatching,
   and preemption.
+- Bring a backup laptop, and keep the code reachable on GitHub.
+
+**QA evaluator duty on Day 1.** Verify the Group 5 WT/TAT against expected scheduling
+behaviour, and prepare at least one technical question or edge-case input. See
+`docs/DEFENSE-PLAN.md`.
 
 ## 5. Rubric (100)
 
@@ -75,13 +97,18 @@ metrics** (WT, TAT, averages), and the **Gantt chart**.
 | Date | Item |
 | :--- | :--- |
 | 2026-10-30 23:59 | Progress Report No. 1 due (template on Canvas) |
-| 2026-11-03 | Progress Report No. 2 due (template to be posted) |
+| 2026-11-03 | Progress Report No. 2 due |
 | 2026-11-05 | Face-to-face session |
 | 2026-11-17 | Class session is work time for the simulator |
 | 2026-11-19 | Pre-Final Exam, room LB447TC, Chapters 7, 8, and 9 (not part of the project) |
-| TBD | Progress Report No. 4 (no date or template in the repository yet) |
-| TBD | Final presentation / defense |
+| 2026-12-01 12:30 - 15:00 | Defense Day 1. Groups 1-7 present. **Group 12 evaluates Group 5 at 2:15 PM.** |
+| 2026-12-03 12:30 - 15:00 | Defense Day 2. **Group 12 presents at 1:55 PM.** |
+| TBD | Progress Report No. 4 (no date and no template in the repository yet) |
 
-Source for dates: `docs/reference/announcement-2026-10-26.png` and
-`docs/reference/announcement-2026-11-17.png` (instructor: Doriz Roa).
-Consultations: during scheduled class time, Tuesday and Thursday.
+**Before 2026-12-01:** the schedule PDF lists Group 12 as "Pending confirmation" for the
+chosen algorithms. The class sign-up document already holds our three algorithms, so the
+list only needs a confirmation message to the instructor.
+
+Sources: `docs/reference/announcement-2026-10-26.png`,
+`docs/reference/announcement-2026-11-17.png`, and the defense schedule PDF
+(instructor: Doriz Roa). Consultations: during scheduled class time, Tuesday and Thursday.

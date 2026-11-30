@@ -144,6 +144,11 @@ function units(count) {
   return count + (count === 1 ? ' time unit' : ' time units');
 }
 
+/** Keep the count and the noun in agreement: "1 preemption", "2 preemptions". */
+function plural(count, noun) {
+  return count + ' ' + noun + (count === 1 ? '' : 's');
+}
+
 /** Describe one scheduler event in a sentence, for the list and the tooltips. */
 function describeEvent(event) {
   if (event.type === 'preempt') {
@@ -303,8 +308,9 @@ function drawMetrics(sim) {
   info.className = 'run-info';
   info.textContent = 'Algorithm: ' + sim.algorithmName +
     (usesQueue ? '  |  Time quantum: ' + sim.quantum : '') +
-    '  |  ' + sim.results.length + ' processes  |  ' +
-    sim.events.filter((e) => e.type === 'preempt').length + ' preemptions';
+    '  |  ' + sim.results.length +
+    (sim.results.length === 1 ? ' process' : ' processes') + '  |  ' +
+    plural(sim.events.filter((e) => e.type === 'preempt').length, 'preemption');
   metricsArea.append(info);
 
   const tiles = document.createElement('div');

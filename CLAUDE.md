@@ -48,6 +48,7 @@ keep the code.
 CLAUDE.md                  this index
 docs/PROJECT-BRIEF.md      requirements, rubric, schedule
 docs/DECISIONS.md          team decisions incl. tie-breaking
+docs/DEFENSE-PLAN.md       defense days: demo script, QA duty, expected questions
 docs/progress-reports/     report drafts (.md) + wireframe/ (HTML source → PNG)
 docs/reference/            original PDF + instructor announcements (do not edit)
 ```
