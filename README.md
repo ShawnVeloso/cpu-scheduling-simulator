@@ -5,6 +5,13 @@ CS 3104N Operating Systems, Final Term Project. Group 12: Shawn Veloso, Rev Mart
 Three algorithms: Priority (non-preemptive), Priority (preemptive), and a two-level
 Multilevel Queue (Q1 = Round Robin, Q2 = FCFS).
 
+## Open the published simulator
+
+<https://shawnveloso.github.io/cpu-scheduling-simulator/>
+
+The address opens the simulator in any browser. Add `?algorithm=mlq&quantum=2` to start on
+a chosen algorithm.
+
 ## Run the browser simulator
 
 The core uses ES modules, so the page needs a local web server. A browser blocks module
