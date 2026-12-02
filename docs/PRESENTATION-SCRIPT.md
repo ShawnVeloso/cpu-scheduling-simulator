@@ -33,7 +33,7 @@ demo, and Rev has 4 minutes. Each member has 3 minutes 30 seconds of the code.
 | P4 | 7 | 4 | 1 | 1 |
 | P5 | 10 | 3 | 5 | 1 |
 
-The instructor gave no queue and no time quantum. Our proposal is in `docs/DECISIONS.md` D5:
+The instructor gave no queue and no time quantum. Our decision is in `docs/DECISIONS.md` D5:
 **a burst of 4 or less is interactive (queue 1), a longer burst is batch (queue 2), and the
 quantum is 2.** Arrival, burst, and priority are the instructor's values. Do not change them.
 

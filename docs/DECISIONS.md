@@ -92,10 +92,10 @@ that arrive together enters an MLQ queue first.
 - **Both:** edge-case datasets, hand-checked results, reviewing each other's code for the
   defense.
 
-## D5. Queue and quantum for the instructor's dataset — OPEN (proposed 2026-12-02, needs Shawn and Rev)
+## D5. Queue and quantum for the instructor's dataset — DECIDED 2026-12-02 (Shawn and Rev agreed)
 
 The instructor's dataset (`samples/instructor-dataset.csv`) has PID, arrival, burst, and
-priority. It has no queue column and no time quantum, and the MLQ needs both. The proposal:
+priority. It has no queue column and no time quantum, and the MLQ needs both. The decision:
 
 - **Queue:** a burst of 4 or less is interactive (Q1). A longer burst is batch (Q2). Only P2
   goes to Q2.
