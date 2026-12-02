@@ -124,7 +124,9 @@ walkthrough. The file view needs no sign-in.
 
 Test Rev's laptop before Day 1. Do not test it in the 2-minute setup.
 
-### 3.2 Live demo, 8 minutes — about 2.5 minutes per algorithm
+### 3.2 Live demo, 8 minutes
+
+The speakers and the times are in `docs/PRESENTATION-SCRIPT.md` section 1.
 
 1. Type the instructor's dataset into the input table, or upload it.
 2. **Priority (non-preemptive).** Point at the IDLE block and at one process switch. Read one

@@ -8,7 +8,7 @@ same path on the screen. The line numbers are for `src/ui/app.js`.
 
 Per `docs/DECISIONS.md` D4, Rev owns the user interface: the input table, the file upload,
 the input checks, and the Gantt drawing. Shawn owns `src/core/` and answers the questions
-about the scheduling rules.
+about the core code. Rev also presents the Multilevel Queue chart in the demo.
 
 ---
 
@@ -123,8 +123,8 @@ Open `drawMetrics()` at line 302. The core calculates. This function only prints
 ## 5. Two rules for the day
 
 1. **Do not explain Shawn's half of the code.** In the demo, you explain the Multilevel Queue
-   chart (`docs/PRESENTATION-SCRIPT.md` section 4.4). In the code part and the QA, if a question
-   is about tie-breaking, preemption, or the queue order, say "that is the core, Shawn built it"
-   and hand over. The instructor grades each member on their own part.
+   chart (`docs/PRESENTATION-SCRIPT.md` section 4.4), so answer the questions about that chart.
+   If a question is about the Priority rules or the code in `src/core/`, say "that is the core,
+   Shawn built it" and hand over. The instructor grades each member on their own part.
 2. **Point at the screen while you talk.** Open the file, scroll to the function, and read the
    comment above it. Every function in `app.js` has one.

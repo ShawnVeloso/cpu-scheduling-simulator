@@ -93,6 +93,8 @@ Multilevel Queue**. Shawn speaks in Demo 1 and Demo 2.
       3 minutes). Use your own words.
 - [ ] Run the Multilevel Queue and point at time 2, 5, 6, 10, and 15 on the chart. Say what
       occurs at each time, and why.
+- [ ] Read the answers in section 6 of the script. You answer the questions about the
+      Multilevel Queue chart.
 - [ ] Practice the clicks: upload the file, select an algorithm, push Run, scroll to the metrics.
 - [ ] Practice the error: type a burst of `-2` for P1 and push Run. The page must list the
       problem and draw no chart. **Then put the burst back to 3.**

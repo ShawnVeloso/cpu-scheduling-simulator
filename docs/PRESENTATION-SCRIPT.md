@@ -174,7 +174,7 @@ If the internet fails, see the start options in `docs/DEFENSE-PLAN.md` section 3
 | `mlq.js` line 81 | "`unshift` puts the preempted process at the **front** of queue 2, so FCFS order stays correct." |
 | `timeline.js` line 48, `buildMetrics()` | "TAT is completion minus arrival. WT is TAT minus burst." |
 
-Connect the code to the demo: "Steps 1 and 2 are why P5 ran before P4 at time 10."
+Connect the code to Rev's demo: "Steps 1 and 2 are why P5 ran before P4 at time 10."
 
 ### 5.2 Rev, 3 minutes 30 seconds: `src/ui/` and `validate.js`
 
@@ -197,8 +197,8 @@ Then show one error: type a burst of `-2` for P1 and push Run.
 
 ## 6. QA challenge, 3 minutes
 
-Shawn answers the scheduling questions. Rev answers the interface questions and types the
-input from Group 5. The general answers are in `docs/DEFENSE-PLAN.md` sections 3.4 and 3.5.
+Shawn answers the questions about Priority and the core code. Rev answers the questions about
+the MLQ chart and the interface, and types the input from Group 5. Shawn helps with the MLQ. The general answers are in `docs/DEFENSE-PLAN.md` sections 3.4 and 3.5.
 These questions fit this dataset:
 
 | Question | Answer |
