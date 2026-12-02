@@ -46,6 +46,7 @@ keep the code.
 
 ```text
 CLAUDE.md                  this index
+REV-START-HERE.md          Rev's checklist: download, offline test, practice, defense day
 docs/PROJECT-BRIEF.md      requirements, rubric, schedule
 docs/DECISIONS.md          team decisions incl. tie-breaking
 docs/DEFENSE-PLAN.md       defense days: demo script, QA duty, expected questions

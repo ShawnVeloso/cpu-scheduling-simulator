@@ -5,6 +5,8 @@ CS 3104N Operating Systems, Final Term Project. Group 12: Shawn Veloso, Rev Mart
 Three algorithms: Priority (non-preemptive), Priority (preemptive), and a two-level
 Multilevel Queue (Q1 = Round Robin, Q2 = FCFS).
 
+**Rev: open [REV-START-HERE.md](REV-START-HERE.md) first.**
+
 ## Open the published simulator
 
 <https://shawnveloso.github.io/cpu-scheduling-simulator/>
@@ -15,7 +17,8 @@ a chosen algorithm.
 ## Run the browser simulator
 
 The core uses ES modules, so the page needs a local web server. A browser blocks module
-files that are opened directly from the disk.
+files that are opened directly from the disk. The server runs on your own computer, so it
+needs no internet. With no Python, double-click `backup/simulator-standalone.html`.
 
 ```
 python -m http.server 8000
