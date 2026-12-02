@@ -1,7 +1,7 @@
 # Rev: start here
 
 **We present on Thursday, December 3, 2026, 1:55 - 2:15 PM.** Do the parts in order. Tick each
-box when it is done. Parts 1 to 4 are for tonight and take about 1 hour 30 minutes.
+box when it is done. Parts 1 to 4 are for tonight and take about 1 hour 45 minutes.
 
 ---
 
@@ -83,13 +83,16 @@ You explain the interface and the input checks. You have about 3 minutes 30 seco
 The instructor can ask about any part. Read section 5.1 of the
 [presentation script](docs/PRESENTATION-SCRIPT.md) too, so you can follow Shawn's part.
 
-## Part 4: Practice the demo (25 minutes)
+## Part 4: Practice the demo (40 minutes)
 
-You use the computer in the demo. Shawn speaks in most of it.
+You use the computer in the demo. You speak in the opening and in **all of Demo 3, the
+Multilevel Queue**. Shawn speaks in Demo 1 and Demo 2.
 
 - [ ] Read [docs/PRESENTATION-SCRIPT.md](docs/PRESENTATION-SCRIPT.md), sections 1 to 4.
-- [ ] Practice your opening (section 4.1) and your closing lines for the Multilevel Queue
-      (section 4.4). Use your own words.
+- [ ] Practice your opening (section 4.1, 1 minute) and the Multilevel Queue (section 4.4,
+      3 minutes). Use your own words.
+- [ ] Run the Multilevel Queue and point at time 2, 5, 6, 10, and 15 on the chart. Say what
+      occurs at each time, and why.
 - [ ] Practice the clicks: upload the file, select an algorithm, push Run, scroll to the metrics.
 - [ ] Practice the error: type a burst of `-2` for P1 and push Run. The page must list the
       problem and draw no chart. **Then put the burst back to 3.**

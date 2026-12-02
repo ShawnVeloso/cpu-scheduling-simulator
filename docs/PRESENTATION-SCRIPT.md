@@ -13,12 +13,15 @@ Say the quoted lines in your own words. Do not read them from a phone.
 | 1:57 - 1:58 | Opening and the dataset | Rev | Rev |
 | 1:58 - 2:00 | Demo 1: Priority, non-preemptive | Shawn | Rev |
 | 2:00 - 2:02 | Demo 2: Priority, preemptive | Shawn | Rev |
-| 2:02 - 2:05 | Demo 3: Multilevel Queue | Shawn, then Rev closes | Rev |
+| 2:02 - 2:05 | Demo 3: Multilevel Queue | Rev | Rev |
 | 2:05 - 2:08:30 | Code: the scheduling core | Shawn | Shawn |
 | 2:08:30 - 2:12 | Code: the interface | Rev | Rev |
 | 2:12 - 2:15 | QA challenge from Group 5 | both | Rev |
 
 There is no slide deck. The simulator is the presentation.
+
+Each member speaks for 7 minutes 30 seconds before the QA challenge. Shawn has 4 minutes of the
+demo, and Rev has 4 minutes. Each member has 3 minutes 30 seconds of the code.
 
 ## 2. The dataset and the answers (keep this page open)
 
@@ -127,13 +130,14 @@ If the internet fails, see the start options in `docs/DEFENSE-PLAN.md` section 3
 
 > "The averages are the same as before, 7.60 and 4.00. This is not an error. P4 now waits 0 and
 > not 4. P2 now waits 4 and not 0. The changes cancel in the average. Preemption did not
-> improve the average here. It helped the most important process."
+> improve the average here. It helped the most important process. Rev continues with the
+> Multilevel Queue."
 
-### 4.4 Multilevel Queue (Shawn 2 minutes, Rev 1 minute)
+### 4.4 Multilevel Queue (Rev, 3 minutes)
 
 *Rev: select **Multilevel Queue**. Check that the quantum is 2. Push Run.*
 
-> **Shawn:** "Queue 1 is Round Robin with a quantum of 2. Queue 2 is FCFS. Queue 2 runs only
+> "Queue 1 is Round Robin with a quantum of 2. Queue 2 is FCFS. Queue 2 runs only
 > when queue 1 is empty."
 >
 > "At 2, the quantum of P1 ends. P1 is the only process, so it continues. That is why the
@@ -149,7 +153,7 @@ If the internet fails, see the start options in `docs/DEFENSE-PLAN.md` section 3
 
 *Rev: scroll to the metrics.*
 
-> **Rev:** "The average turnaround time is 6.40, and the average waiting time is 2.80. These
+> "The average turnaround time is 6.40, and the average waiting time is 2.80. These
 > are the lowest of the three. The cost is P2: it waits 9 units, because batch work waits for
 > interactive work."
 >
