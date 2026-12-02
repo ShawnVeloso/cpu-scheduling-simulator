@@ -76,4 +76,5 @@ Re-render the wireframe PNG with headless Chrome:
 - Progress reports live in `docs/progress-reports/` as one `.html` file each, ready to copy
   into Google Docs. Do not keep a second copy of the same report in another format.
 - State plainly what was and was not tested.
-- Commit or push only when asked.
+- Commit and push finished work to `main` without asking. Then say what you pushed. Ask first
+  before a force-push, a history rewrite, or a deletion on the remote.
