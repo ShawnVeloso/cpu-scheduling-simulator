@@ -70,6 +70,10 @@ FCFS, and MLQ with every process in Q1 is Round Robin). The SRTF row was calcula
 
 ## 3. Day 2 — our 20 minutes
 
+**The instructor posted the dataset. Follow `docs/PRESENTATION-SCRIPT.md`** for the flow, the
+spoken lines, and the expected results. This section keeps the start options and the general
+answers.
+
 ### 3.1 Setup, 2 minutes
 
 Plug in during the group before us. Start the server, then open the page. The page opens on
@@ -84,8 +88,8 @@ Nothing is installed, and no server is started.
 
 <https://shawnveloso.github.io/cpu-scheduling-simulator/>
 
-**Open three browser tabs before the slot.** The page reads the algorithm from the address,
-so each tab is ready and you do not touch the dropdown on the projector.
+**Use one tab for the instructor's dataset.** Load the data once, then change the dropdown.
+The addresses below open on our own sample data. Use them only to show a sample.
 
 ```
 https://shawnveloso.github.io/cpu-scheduling-simulator/?algorithm=priority-np

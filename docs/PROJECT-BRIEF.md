@@ -58,6 +58,10 @@ The 20-minute slot:
 | QA challenge | 3 min | Group 5 and the class verify the outputs, ask a technical question, or test an edge case |
 
 - The predefined dataset holds **edge cases**: non-zero arrival times and idle CPU gaps.
+  The instructor posted it (`docs/reference/instructor-dataset-2026-12.png`), as
+  PID/arrival/burst/priority, lower number = higher priority:
+  P1 0/3/3, P2 5/6/2, P3 6/2/4, P4 7/4/1, P5 10/3/5. It has no queue and no quantum
+  (`docs/DECISIONS.md` D5).
 - Justify the algorithmic implementation.
 - Expect questions on **tie-breaking rules, queue updates, context switches**, dispatching,
   and preemption.

@@ -1,6 +1,9 @@
 # REV-WALKTHROUGH.md
 
-Rev's script for the 7-minute code defense. Read it once, then run the program and follow the
+**The 7 minutes are for both members, so Rev has about 3 minutes 30 seconds.** Use the short
+list in `docs/PRESENTATION-SCRIPT.md` section 5.2 on the day. Study this file for the detail.
+
+Rev's script for the code defense. Read it once, then run the program and follow the
 same path on the screen. The line numbers are for `src/ui/app.js`.
 
 Per `docs/DECISIONS.md` D4, Rev owns the user interface: the input table, the file upload,
@@ -42,7 +45,7 @@ input table  ->  readRows()  ->  runSimulation()  ->  drawGantt()
 `runAndDraw()` at line 370 is that sentence in code. Open it first. It is 15 lines, and it
 calls every other part.
 
-## 3. The 7-minute walk
+## 3. The full walk (study version, 7 minutes)
 
 ### Part 1 — the input table (about 2 minutes)
 

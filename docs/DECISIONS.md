@@ -91,3 +91,16 @@ that arrive together enters an MLQ queue first.
 - **Rev Martinez:** UI, input table and file upload, validation, Gantt rendering.
 - **Both:** edge-case datasets, hand-checked results, reviewing each other's code for the
   defense.
+
+## D5. Queue and quantum for the instructor's dataset — OPEN (proposed 2026-12-02, needs Shawn and Rev)
+
+The instructor's dataset (`samples/instructor-dataset.csv`) has PID, arrival, burst, and
+priority. It has no queue column and no time quantum, and the MLQ needs both. The proposal:
+
+- **Queue:** a burst of 4 or less is interactive (Q1). A longer burst is batch (Q2). Only P2
+  goes to Q2.
+- **Quantum:** 2.
+
+Why: the rule is easy to defend, and one run shows rule 5 (t = 10), rule 6 (t = 6), and rule 7
+(t = 3 to 5). A queue from the priority number (1 and 2 in Q1) never preempts a Q2 process on
+this dataset. If the instructor gives her own values, use them.

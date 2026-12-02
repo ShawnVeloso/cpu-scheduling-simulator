@@ -1,0 +1,12 @@
+# CPU Scheduling Simulator - the instructor's dataset for the defense
+# Arrival, burst, and priority are the instructor's values. Do not change them.
+# The dataset has no queue column. The queue values below are our choice:
+# a burst of 4 or less is interactive (queue 1), a longer burst is batch (queue 2).
+# For the Multilevel Queue, use a time quantum of 2.
+# Columns: pid,arrival,burst,priority,queue
+pid,arrival,burst,priority,queue
+P1,0,3,3,1
+P2,5,6,2,2
+P3,6,2,4,1
+P4,7,4,1,1
+P5,10,3,5,1
